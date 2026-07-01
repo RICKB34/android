@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>金纽贷 - 移动端登录原型</title>
+  <style>
+    :root {
+      --primary: #0f6fff;
+      --primary-dark: #0a55c4;
+      --accent: #7ed2ff;
+      --bg: #0a1224;
+      --panel: #0f1a32;
+      --text: #e8eef7;
+      --sub: #9db1d6;
+      --success: #3dd598;
+      --warning: #ffb547;
+      --shadow: 0 18px 35px rgba(15, 111, 255, 0.28);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(120% 120% at 15% 20%, rgba(126,210,255,0.24), transparent 45%), 
+                  radial-gradient(120% 120% at 85% 10%, rgba(15,111,255,0.28), transparent 40%),
+                  radial-gradient(120% 120% at 50% 80%, rgba(61,213,152,0.20), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .screen {
+      width: min(1100px, 100%);
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .mobile {
+      width: 390px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: linear-gradient(160deg, #0c1a38 0%, #0b1c46 40%, #0d1933 100%);
+      border-radius: 28px;
+      padding: 18px 18px 24px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35), var(--shadow);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--sub);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+    .card {
+      background: linear-gradient(140deg, rgba(15,111,255,0.20), rgba(15,111,255,0.05));
+      border: 1px solid rgba(126,210,255,0.25);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: -40% 50% auto auto;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(126,210,255,0.35), transparent 60%);
+      filter: blur(10px);
+      opacity: 0.6;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2f8bff, #6dd5ff);
+      display: grid;
+      place-items: center;
+      color: #0a1a2f;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 10px 25px rgba(47,139,255,0.35);
+    }
+    .brand-info h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .brand-info p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 12px;
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .stat {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stat .label {
+      color: var(--sub);
+      font-size: 12px;
+    }
+    .stat .value {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .stat .trend {
+      font-size: 12px;
+      color: var(--success);
+    }
+    .login {
+      background: #0c152b;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    .login-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .login-header h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+    .login-header .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(61,213,152,0.16);
+      color: var(--success);
+      font-size: 12px;
+    }
+    .input {
+      position: relative;
+      margin: 10px 0;
+    }
+    .input label {
+      display: block;
+      color: var(--sub);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .input input {
+      width: 100%;
+      padding: 12px 42px 12px 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+      color: var(--text);
+      font-size: 14px;
+      transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .input input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15,111,255,0.18);
+      background: rgba(15,111,255,0.06);
+    }
+    .input .icon {
+      position: absolute;
+      left: 12px;
+      top: 36px;
+      color: var(--accent);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .input .action {
+      position: absolute;
+      right: 12px;
+      top: 34px;
+      color: var(--sub);
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s;
+    }
+    .input .action:hover { color: var(--accent); }
+    .helper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--sub);
+      font-size: 12px;
+      margin: 6px 0 14px;
+    }
+    .helper a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0a1a2f;
+      background: linear-gradient(120deg, #2f8bff, #7ed2ff);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s, opacity 0.2s;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn:not(:disabled):active { transform: translateY(1px); }
+    .btn:not(:disabled):hover { filter: brightness(1.05); }
+    .quick {
+      margin-top: 12px;
+      color: var(--sub);
+      font-size: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      transition: border 0.2s, color 0.2s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .notes {
+      background: rgba(12,21,43,0.9);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      backdrop-filter: blur(6px);
+    }
+    .notes h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+    .note-list {
+      display: grid;
+      gap: 8px;
+    }
+    .note-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.02);
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .pill {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(126,210,255,0.12);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .palette {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .swatch {
+      flex: 1;
+      border-radius: 10px;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b1224;
+    }
+    .swatch.dark { color: #dfe9ff; }
+    @media (max-width: 900px) {
+      .screen { grid-template-columns: 1fr; }
+      body { padding: 16px; }
+      .notes { margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div class="mobile" role="main" aria-label="金纽贷登录原型">
+      <div class="status-bar">
+        <span>09:41</span>
+        <span>4G · 89%</span>
+      </div>
+
+      <div class="card">
+        <div class="brand">
+          <div class="brand-badge">金纽</div>
+          <div class="brand-info">
+            <h1>金纽贷</h1>
+            <p>连接信用与资金的安全金融入口</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">当日额度</div>
+            <div class="value">￥12,000 <span class="trend">+3%</span></div>
+          </div>
+          <div class="stat">
+            <div class="label">放款速度</div>
+            <div class="value">3.8h</div>
+          </div>
+          <div class="stat">
+            <div class="label">安全评级</div>
+            <div class="value">AA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login">
+        <div class="login-header">
+          <h2>账号登录</h2>
+          <span class="badge">企业级加密</span>
+        </div>
+
+        <div class="input">
+          <label for="account">手机号 / 邮箱</label>
+          <span class="icon">👤</span>
+          <input id="account" type="text" placeholder="请输入手机号或邮箱" autocomplete="username" />
+        </div>
+
+        <div class="input">
+          <label for="password">登录密码</label>
+          <span class="icon">🔒</span>
+          <input id="password" type="password" placeholder="请输入密码" autocomplete="current-password" />
+          <span class="action" id="togglePwd">显示</span>
+        </div>
+
+        <div class="helper">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="remember" type="checkbox" style="accent-color: var(--primary);" checked />
+            记住我
+          </label>
+          <a href="javascript:void(0)">忘记密码?</a>
+        </div>
+
+        <button class="btn" id="loginBtn" disabled>安全登录</button>
+
+        <div class="quick">
+          <span class="chip" data-fill="user@example.com">填充邮箱示例</span>
+          <span class="chip" data-fill="138****9000">填充手机号示例</span>
+          <span class="chip" data-fill-pwd="••••••">弱密码提醒</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes" aria-label="设计说明">
+      <h3>原型设计说明（可点击交互）</h3>
+      <div class="note-list">
+        <div class="note-item"><span class="pill">视觉</span>深色金融基调 + 渐变高光，提升安全与信任感。</div>
+        <div class="note-item"><span class="pill">层次</span>顶部额度概览卡展示“可借可用”，与登录区分层。</div>
+        <div class="note-item"><span class="pill">表单</span>仅账号/密码，输入聚焦出现高亮描边，密码支持显示切换。</div>
+        <div class="note-item"><span class="pill">交互</span>填写任一输入框后按钮激活；登录按钮提供按压态；示例 Chip 可一键填充。</div>
+        <div class="note-item"><span class="pill">信任</span>“企业级加密”与安全评级提示，降低金融场景焦虑。</div>
+        <div class="note-item"><span class="pill">色板</span>
+          <div class="palette">
+            <div class="swatch" style="background:#2f8bff">#2F8BFF</div>
+            <div class="swatch" style="background:#7ed2ff">#7ED2FF</div>
+            <div class="swatch dark" style="background:#0c152b">#0C152B</div>
+            <div class="swatch" style="background:#3dd598">#3DD598</div>
+          </div>
+        </div>
+        <div class="note-item"><span class="pill">一屏</span>布局宽度自适应，默认两列展示，窄屏自动单列，便于截图。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const account = document.getElementById('account');
+    const password = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const togglePwd = document.getElementById('togglePwd');
+    const chips = document.querySelectorAll('.chip');
+
+    function updateButton() {
+      const enable = account.value.trim() && password.value.trim();
+      loginBtn.disabled = !enable;
+    }
+
+    account.addEventListener('input', updateButton);
+    password.addEventListener('input', updateButton);
+
+    togglePwd.addEventListener('click', () => {
+      const isPwd = password.type === 'password';
+      password.type = isPwd ? 'text' : 'password';
+      togglePwd.textContent = isPwd ? '隐藏' : '显示';
+      password.focus();
+    });
+
+    loginBtn.addEventListener('click', () => {
+      loginBtn.textContent = '正在校验...';
+      loginBtn.disabled = true;
+      setTimeout(() => {
+        loginBtn.textContent = '安全登录';
+        updateButton();
+        alert('登录请求已发送（示例交互）');
+      }, 900);
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const fill = chip.dataset.fill;
+        const fillPwd = chip.dataset.fillPwd;
+        if (fill) account.value = fill;
+        if (fillPwd) password.value = fillPwd.replace(/•/g, '1');
+        updateButton();
+      });
+    });
+  </script>
+</body>
+</html>
+

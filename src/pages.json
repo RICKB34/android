@@ -47,6 +47,32 @@
       "style": {
         "navigationBarTitleText": "还款计划"
       }
+    },
+    {
+      "path": "pages/faceRecognition/faceRecognition",
+      "style": {
+        "navigationBarTitleText": "人脸识别"
+      }
+    },
+    {
+      "path": "pages/history/history",
+      "style": {
+        "navigationBarTitleText": "历史记录"
+      }
+    },
+    {
+      "path": "pages/articles/articles",
+      "style": {
+        "navigationBarTitleText": "文章资讯",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/articles/detail",
+      "style": {
+        "navigationBarTitleText": "文章详情",
+        "enablePullDownRefresh": true
+      }
     }
   ],
   "globalStyle": {

@@ -13,7 +13,9 @@
       </view>
 
       <view v-else-if="!plans.length" class="empty-section">
-        <view class="empty-icon">📋</view>
+        <view class="empty-icon">
+          <view class="empty-doc"></view>
+        </view>
         <view class="empty-text">暂无还款计划</view>
         <view class="empty-desc">该申请尚未生成还款计划</view>
       </view>
@@ -233,8 +235,26 @@ export default {
 }
 
 .empty-icon {
-  font-size: 80rpx;
+  display: flex;
+  justify-content: center;
   margin-bottom: 20rpx;
+}
+
+.empty-doc {
+  width: 56rpx;
+  height: 68rpx;
+  border: 3rpx solid #d1d5db;
+  border-radius: 6rpx;
+}
+
+.empty-doc::after {
+  content: '';
+  display: block;
+  margin: 10rpx auto 0;
+  width: 30rpx;
+  height: 0;
+  border-top: 3rpx solid #e5e7eb;
+  box-shadow: 0 10rpx 0 #e5e7eb, 0 20rpx 0 #e5e7eb, 0 30rpx 0 #e5e7eb;
 }
 
 .empty-text {

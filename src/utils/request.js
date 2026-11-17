@@ -1,5 +1,5 @@
 
-const BASE_URL = 'http://113.54.254.248:8080/goldnexus';
+const BASE_URL = 'http://192.168.43.112:8080/goldnexus';
 
 // 封装 uni.request，使其 API 与 axios 类似
 const request = (options) => {
@@ -31,7 +31,8 @@ const request = (options) => {
     // 添加请求日志
     console.log(`【请求】${options.method?.toUpperCase() || 'POST'} ${url}`, {
       data: options.data,
-      header
+      header,
+      tokenPreview: token ? `${token.substring(0, 30)}...` : '(无)'
     });
 
     // 调用 uni.request
@@ -52,19 +53,26 @@ const request = (options) => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           const responseData = res.data;
 
-          // 业务状态码检查
-          // 你的后端实际成功返回示例：
-          // { code: 200, msg: 'success', data: 'token-string' }
-          if (responseData && responseData.code === 200) {
-            // 统一返回一个对象，方便前端使用 data.token
-            if (typeof responseData.data === 'string') {
-              resolve({ token: responseData.data });
+          // 兼容两种响应格式：
+          // 1. 标准包装：{ code: 200, msg: 'success', data: ... }
+          // 2. 扁平响应：{ score: 539, pd: 0.1, level: 'C', ... } (如 /user/score, /user/faceVerify)
+          if (responseData && responseData.code !== undefined) {
+            // 标准包装格式
+            if (responseData.code === 200) {
+              if (typeof responseData.data === 'string') {
+                resolve({ token: responseData.data });
+              } else {
+                resolve(responseData.data);
+              }
             } else {
-              resolve(responseData.data);
+              // 业务错误
+              reject(responseData || { message: '未知错误' });
             }
+          } else if (responseData) {
+            // 扁平响应（无 code 包装），直接返回整个对象
+            resolve(responseData);
           } else {
-            // 业务错误
-            reject(responseData || { message: '未知错误' });
+            reject({ message: '未知错误' });
           }
         } else {
           // HTTP 错误

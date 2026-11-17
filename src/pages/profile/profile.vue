@@ -4,7 +4,8 @@
     <view class="profile-header" @tap="openEditProfile">
       <view class="avatar-section">
         <view class="avatar">
-          <text class="avatar-text">{{ userInfo.username ? userInfo.username.charAt(0) : '👤' }}</text>
+          <text v-if="userInfo.username" class="avatar-text">{{ userInfo.username.charAt(0) }}</text>
+          <view v-else class="avatar-icon"></view>
         </view>
         <view class="user-info">
           <view class="username">{{ userInfo.username || '金纽贷用户' }}</view>
@@ -12,7 +13,7 @@
         </view>
       </view>
       <view class="header-actions">
-        <text class="qr-icon">📷</text>
+        <view class="icon-camera-sm"></view>
         <text class="arrow">›</text>
       </view>
     </view>
@@ -22,7 +23,7 @@
       <view class="menu-card">
         <view class="menu-item" @tap="openEditProfile">
           <view class="menu-left">
-            <text class="menu-icon">📝</text>
+            <view class="menu-icon icon-edit"></view>
             <view class="menu-content">
               <view class="menu-title">个人信息</view>
               <view class="menu-desc">编辑个人资料</view>
@@ -37,7 +38,7 @@
           @tap="handleAuthClick"
         >
           <view class="menu-left">
-            <text class="menu-icon">✅</text>
+            <view class="menu-icon icon-check-round"></view>
             <view class="menu-content">
               <view class="menu-title">实名认证</view>
               <view class="menu-desc">{{ authStatus === 'verified' ? '已认证' : '完成身份核验' }}</view>
@@ -52,7 +53,7 @@
 
         <view class="menu-item" @tap="changePwd">
           <view class="menu-left">
-            <text class="menu-icon">🔒</text>
+            <view class="menu-icon icon-lock-sm"></view>
             <view class="menu-content">
               <view class="menu-title">修改密码</view>
               <view class="menu-desc">建议定期更新，长度8-16位</view>
@@ -61,9 +62,20 @@
           <text class="arrow">›</text>
         </view>
 
+        <view class="menu-item" @tap="openCsChat">
+          <view class="menu-left">
+            <view class="menu-icon icon-headphones"></view>
+            <view class="menu-content">
+              <view class="menu-title">人工客服</view>
+              <view class="menu-desc">联系在线客服获取帮助</view>
+            </view>
+          </view>
+          <text class="arrow">›</text>
+        </view>
+
         <view class="menu-item">
           <view class="menu-left">
-            <text class="menu-icon">🌙</text>
+            <view class="menu-icon icon-moon"></view>
             <view class="menu-content">
               <view class="menu-title">深色模式</view>
               <view class="menu-desc">开启后全局颜色反转，夜间护眼</view>
@@ -74,7 +86,7 @@
 
         <view class="menu-item" @tap="openAgreement">
           <view class="menu-left">
-            <text class="menu-icon">📄</text>
+            <view class="menu-icon icon-doc-sm"></view>
             <view class="menu-content">
               <view class="menu-title">用户协议</view>
               <view class="menu-desc">阅读服务条款与隐私保护</view>
@@ -85,7 +97,7 @@
 
         <view class="menu-item">
           <view class="menu-left">
-            <text class="menu-icon">ℹ️</text>
+            <view class="menu-icon icon-info"></view>
             <view class="menu-content">
               <view class="menu-title">版本信息</view>
               <view class="menu-desc">当前版本：{{ version }}</view>
@@ -103,7 +115,7 @@
       <view class="sheet edit-sheet">
         <view class="sheet-header">
           <view class="sheet-title">编辑个人信息</view>
-          <text class="close-btn" @tap="closeEditDialog">✕</text>
+          <view class="close-btn" @tap="closeEditDialog"><view class="close-x"></view></view>
         </view>
         <scroll-view scroll-y class="edit-content">
           <view class="form">
@@ -204,7 +216,7 @@
             <view class="field-box">
               <input
                 v-model="authForm.idCard"
-                type="text"
+                type="idcard"
                 placeholder="请输入18位身份证号"
                 placeholder-class="ph"
                 maxlength="18"
@@ -215,14 +227,14 @@
 
           <view class="section">
             <view class="section-label">身份证正面</view>
-            <view class="section-desc">请上传身份证正面照片</view>
+            <view class="section-desc">请上传清晰的身份证正面照片</view>
             <view class="upload-box">
               <view v-if="authForm.frontImage" class="image-preview">
                 <image :src="authForm.frontImage" mode="aspectFit" class="preview-image" />
                 <view v-if="authStatus !== 'verified'" class="image-remove" @tap="removeImage('front')">×</view>
               </view>
-              <view v-else class="upload-btn" @tap="authStatus !== 'verified' ? chooseImage('front') : null">
-                <text class="upload-icon">📷</text>
+              <view v-else class="upload-btn" @tap="authStatus !== 'verified' && chooseImage('front')">
+                <view class="icon-camera"></view>
                 <text class="upload-text">点击上传</text>
               </view>
             </view>
@@ -230,14 +242,14 @@
 
           <view class="section">
             <view class="section-label">身份证反面</view>
-            <view class="section-desc">请上传身份证反面照片</view>
+            <view class="section-desc">请上传清晰的身份证反面照片</view>
             <view class="upload-box">
               <view v-if="authForm.backImage" class="image-preview">
                 <image :src="authForm.backImage" mode="aspectFit" class="preview-image" />
                 <view v-if="authStatus !== 'verified'" class="image-remove" @tap="removeImage('back')">×</view>
               </view>
-              <view v-else class="upload-btn" @tap="authStatus !== 'verified' ? chooseImage('back') : null">
-                <text class="upload-icon">📷</text>
+              <view v-else class="upload-btn" @tap="authStatus !== 'verified' && chooseImage('back')">
+                <view class="icon-camera"></view>
                 <text class="upload-text">点击上传</text>
               </view>
             </view>
@@ -320,12 +332,62 @@
     </view>
 
     <bottom-nav current="profile" />
+
+    <!-- 人工客服对话框 -->
+    <view v-if="csOpen" class="cs-panel" :class="isDark ? 'theme-dark' : ''">
+      <view class="cs-header">
+        <text class="cs-back" @tap="closeCsChat">←</text>
+        <view class="cs-header-info">
+          <text class="cs-title">人工客服</text>
+          <text class="cs-subtitle">在线客服为您服务</text>
+        </view>
+        <view class="cs-header-spacer"></view>
+      </view>
+      <scroll-view scroll-y class="cs-body" :scroll-into-view="csScrollTo" :scroll-with-animation="true">
+        <view v-if="csLoading" class="cs-loading">加载中...</view>
+        <view v-else-if="!csMessages.length" class="cs-empty">
+          <view class="cs-empty-icon"><view class="icon-headphones"></view></view>
+          <text class="cs-empty-text">暂无消息，开始对话吧</text>
+        </view>
+        <view
+          v-for="(msg, i) in csMessages"
+          :key="i"
+          :id="'cs-msg-' + i"
+          class="cs-msg"
+          :class="msg.role === 'user' ? 'user' : 'admin'"
+        >
+          <view v-if="msg.role !== 'user'" class="cs-avatar admin-avatar"><view class="icon-headphones-w"></view></view>
+          <view class="cs-bubble" :class="msg.role === 'user' ? 'user' : 'admin'">
+            <text>{{ msg.content }}</text>
+          </view>
+          <view v-if="msg.role === 'user'" class="cs-avatar user-avatar"><view class="icon-person-w"></view></view>
+        </view>
+        <view v-if="csSending" class="cs-msg admin">
+          <view class="cs-avatar admin-avatar"><view class="icon-headphones-w"></view></view>
+          <view class="cs-bubble admin typing"><text>...</text></view>
+        </view>
+        <view id="cs-bottom"></view>
+      </scroll-view>
+      <view class="cs-input-row">
+        <input
+          v-model="csInput"
+          class="cs-input"
+          placeholder="输入您的问题..."
+          placeholder-class="cs-ph"
+          :disabled="csSending"
+          @confirm="sendCsMsg"
+        />
+        <view class="cs-send-btn" :class="{ disabled: !csInput.trim() || csSending }" @tap="sendCsMsg">
+          <text>发送</text>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
 <script>
 import BottomNav from '@/components/BottomNav.vue'
-import { getUserInfo, updateUserInfo, modifyPassword, authentication } from '@/utils/api.js'
+import { getUserInfo, updateUserInfo, modifyPassword, authentication, csSend, csHistory } from '@/utils/api.js'
 
 export default {
   data() {
@@ -359,10 +421,10 @@ export default {
       authForm: {
         realName: '',
         idCard: '',
-        frontImage: '', // 预览图片路径
-        backImage: '', // 预览图片路径
-        frontBase64: '', // 身份证正面base64数据
-        backBase64: '', // 身份证反面base64数据
+        frontImage: '',
+        backImage: '',
+        frontBase64: '',
+        backBase64: '',
       },
       pwdForm: {
         oldPass: '',
@@ -370,6 +432,13 @@ export default {
         confirm: '',
       },
       ageError: '', // 出生日期格式错误提示
+      // 人工客服
+      csOpen: false,
+      csMessages: [],
+      csInput: '',
+      csSending: false,
+      csLoading: false,
+      csScrollTo: '',
     }
   },
   computed: {
@@ -392,7 +461,6 @@ export default {
       return ''
     },
     canSubmitAuth() {
-      // 验证是否可以提交：真实姓名、身份证号、两张照片都必须填写
       return !!(
         this.authForm.realName?.trim() &&
         this.authForm.idCard?.trim() &&
@@ -1023,25 +1091,15 @@ export default {
         uni.showToast({ title: '请输入身份证号', icon: 'none' })
         return
       }
-
-      // 验证身份证号格式（18位）
       const idCardTrimmed = this.authForm.idCard.trim()
-      if (idCardTrimmed.length !== 18) {
-        uni.showToast({ title: '身份证号必须为18位', icon: 'none' })
+      if (idCardTrimmed.length !== 18 || !/^\d{17}[\dXx]$/.test(idCardTrimmed)) {
+        uni.showToast({ title: '身份证号格式不正确', icon: 'none' })
         return
       }
-      // 验证格式：前17位必须是数字，最后一位是数字或X/x
-      const idCardPattern = /^\d{17}[\dXx]$/
-      if (!idCardPattern.test(idCardTrimmed)) {
-        uni.showToast({ title: '身份证号格式不正确，请输入18位数字或最后一位为X', icon: 'none' })
-        return
-      }
-
       if (!this.authForm.frontBase64) {
         uni.showToast({ title: '请上传身份证正面照片', icon: 'none' })
         return
       }
-
       if (!this.authForm.backBase64) {
         uni.showToast({ title: '请上传身份证反面照片', icon: 'none' })
         return
@@ -1133,6 +1191,52 @@ export default {
         }
       
       uni.showToast({ title: mode === 'dark' ? '已开启深色模式' : '已切换浅色模式', icon: 'success', duration: 1500 })
+    },
+    // ===== 人工客服 =====
+    async openCsChat() {
+      this.csOpen = true
+      this.csLoading = true
+      this.csMessages = []
+      try {
+        const data = await csHistory()
+        const list = Array.isArray(data) ? data : data?.list || []
+        this.csMessages = list.map(m => ({
+          role: (m.senderRole === 'USER' || m.senderRole === 'user') ? 'user' : 'admin',
+          content: m.content || '',
+        }))
+      } catch (e) {
+        console.error('加载客服记录失败:', e)
+      } finally {
+        this.csLoading = false
+        this.$nextTick(() => { this.csScrollTo = 'cs-bottom' })
+      }
+    },
+    closeCsChat() {
+      this.csOpen = false
+      this.csInput = ''
+    },
+    async sendCsMsg() {
+      const text = this.csInput.trim()
+      if (!text || this.csSending) return
+      this.csMessages.push({ role: 'user', content: text })
+      this.csInput = ''
+      this.csSending = true
+      this.$nextTick(() => { this.csScrollTo = 'cs-bottom' })
+      try {
+        await csSend({ content: text })
+        // 发送成功后重新加载历史
+        const data = await csHistory()
+        const list = Array.isArray(data) ? data : data?.list || []
+        this.csMessages = list.map(m => ({
+          role: (m.senderRole === 'USER' || m.senderRole === 'user') ? 'user' : 'admin',
+          content: m.content || '',
+        }))
+      } catch (e) {
+        uni.showToast({ title: '发送失败，请重试', icon: 'none' })
+      } finally {
+        this.csSending = false
+        this.$nextTick(() => { this.csScrollTo = 'cs-bottom' })
+      }
     },
     openAgreement() {
       uni.navigateTo({ url: '/pages/agreement/agreement' })
@@ -1226,6 +1330,27 @@ export default {
   font-weight: 700;
 }
 
+.avatar-icon {
+  width: 32rpx;
+  height: 32rpx;
+  border: 4rpx solid rgba(255,255,255,0.8);
+  border-radius: 50%;
+  position: relative;
+}
+
+.avatar-icon::after {
+  content: '';
+  position: absolute;
+  top: 32rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48rpx;
+  height: 20rpx;
+  border: 4rpx solid rgba(255,255,255,0.8);
+  border-bottom: none;
+  border-radius: 20rpx 20rpx 0 0;
+}
+
 .user-info {
   flex: 1;
 }
@@ -1250,6 +1375,40 @@ export default {
 .qr-icon {
   font-size: 36rpx;
   opacity: 0.9;
+}
+
+.icon-camera-sm {
+  width: 32rpx;
+  height: 24rpx;
+  border: 3rpx solid rgba(255,255,255,0.85);
+  border-radius: 5rpx;
+  position: relative;
+  opacity: 0.9;
+}
+
+.icon-camera-sm::before {
+  content: '';
+  position: absolute;
+  top: -5rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14rpx;
+  height: 6rpx;
+  border: 3rpx solid rgba(255,255,255,0.85);
+  border-bottom: none;
+  border-radius: 4rpx 4rpx 0 0;
+}
+
+.icon-camera-sm::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10rpx;
+  height: 10rpx;
+  border: 3rpx solid rgba(255,255,255,0.85);
+  border-radius: 50%;
 }
 
 .arrow {
@@ -1290,9 +1449,139 @@ export default {
 }
 
 .menu-icon {
-  font-size: 40rpx;
-  width: 60rpx;
-  text-align: center;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-edit {
+  width: 28rpx;
+  height: 8rpx;
+  border: 3rpx solid #6b7280;
+  border-top: none;
+  border-radius: 0 0 3rpx 3rpx;
+  transform: rotate(-45deg);
+  margin-right: 6rpx;
+  margin-bottom: 4rpx;
+}
+
+.icon-edit::after {
+  content: '';
+  position: absolute;
+  top: -16rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6rpx solid transparent;
+  border-right: 6rpx solid transparent;
+  border-bottom: 12rpx solid #6b7280;
+}
+
+.icon-check-round {
+  width: 30rpx;
+  height: 30rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 50%;
+}
+
+.icon-check-round::after {
+  content: '';
+  position: absolute;
+  top: 6rpx;
+  left: 8rpx;
+  width: 10rpx;
+  height: 14rpx;
+  border: 3rpx solid #6b7280;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.icon-lock-sm {
+  width: 24rpx;
+  height: 20rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 3rpx;
+}
+
+.icon-lock-sm::before {
+  content: '';
+  position: absolute;
+  top: -13rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14rpx;
+  height: 14rpx;
+  border: 3rpx solid #6b7280;
+  border-bottom: none;
+  border-radius: 7rpx 7rpx 0 0;
+}
+
+.icon-headphones {
+  width: 28rpx;
+  height: 26rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 50% 50% 6rpx 6rpx;
+  border-top: 3rpx solid #6b7280;
+  position: relative;
+}
+
+.icon-headphones::after {
+  content: '';
+  position: absolute;
+  top: 4rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6rpx;
+  height: 10rpx;
+  border-left: 3rpx solid #6b7280;
+  border-right: 3rpx solid #6b7280;
+}
+
+.icon-moon {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  box-shadow: 8rpx -4rpx 0 0 #6b7280;
+}
+
+.icon-doc-sm {
+  width: 24rpx;
+  height: 30rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 3rpx;
+}
+
+.icon-doc-sm::after {
+  content: '';
+  display: block;
+  margin: 5rpx auto 0;
+  width: 14rpx;
+  height: 0;
+  border-top: 3rpx solid #6b7280;
+  box-shadow: 0 5rpx 0 #6b7280, 0 10rpx 0 #6b7280;
+}
+
+.icon-info {
+  width: 28rpx;
+  height: 28rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #6b7280;
+  line-height: 1;
+}
+
+.icon-info::after {
+  content: 'i';
 }
 
 .menu-content {
@@ -1403,8 +1692,6 @@ export default {
 }
 
 .close-btn {
-  font-size: 36rpx;
-  color: #6b7280;
   width: 48rpx;
   height: 48rpx;
   display: flex;
@@ -1413,6 +1700,27 @@ export default {
   border-radius: 50%;
   background: #f3f4f6;
 }
+
+.close-x {
+  position: relative;
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.close-x::before,
+.close-x::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 3rpx;
+  background: #6b7280;
+  border-radius: 2rpx;
+}
+
+.close-x::before { transform: rotate(45deg); }
+.close-x::after  { transform: rotate(-45deg); }
 
 .edit-content {
   flex: 1;
@@ -1599,6 +1907,39 @@ input {
   font-size: 60rpx;
 }
 
+.icon-camera {
+  width: 56rpx;
+  height: 42rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 8rpx;
+  position: relative;
+}
+
+.icon-camera::before {
+  content: '';
+  position: absolute;
+  top: -6rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22rpx;
+  height: 8rpx;
+  border: 3rpx solid #9ca3af;
+  border-bottom: none;
+  border-radius: 6rpx 6rpx 0 0;
+}
+
+.icon-camera::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18rpx;
+  height: 18rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 50%;
+}
+
 .upload-text {
   font-size: 26rpx;
 }
@@ -1703,10 +2044,177 @@ input:disabled,
   .menu-section {
     padding: 16rpx;
   }
-  
+
   .btn.logout {
     margin: 16rpx;
     width: calc(100% - 32rpx);
   }
 }
+
+/* ===== 人工客服 ===== */
+.cs-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #f5f7fb;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+  color: #fff;
+}
+
+.cs-back { font-size: 36rpx; width: 60rpx; }
+
+.cs-header-info { flex: 1; }
+
+.cs-title { font-size: 32rpx; font-weight: 700; display: block; }
+
+.cs-subtitle { font-size: 22rpx; opacity: 0.8; }
+
+.cs-header-spacer { width: 60rpx; }
+
+.cs-body { flex: 1; padding: 20rpx 24rpx; overflow-y: auto; }
+
+.cs-loading, .cs-empty { text-align: center; color: #9ca3af; font-size: 26rpx; padding: 80rpx 40rpx; }
+
+.cs-empty-icon { display: flex; justify-content: center; margin-bottom: 16rpx; }
+
+.cs-empty-text { font-size: 26rpx; }
+
+.cs-msg { margin-bottom: 24rpx; display: flex; align-items: flex-start; gap: 16rpx; }
+
+.cs-msg.user { justify-content: flex-end; }
+
+.cs-msg.admin { justify-content: flex-start; }
+
+.cs-avatar {
+  width: 64rpx; height: 64rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-avatar { background: #ede9fe; }
+
+.user-avatar { background: #dbeafe; }
+
+.icon-headphones-w {
+  width: 30rpx;
+  height: 28rpx;
+  border: 3rpx solid #8b5cf6;
+  border-radius: 50% 50% 6rpx 6rpx;
+  position: relative;
+}
+
+.icon-headphones-w::after {
+  content: '';
+  position: absolute;
+  top: 4rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8rpx;
+  height: 10rpx;
+  border-left: 3rpx solid #8b5cf6;
+  border-right: 3rpx solid #8b5cf6;
+}
+
+.icon-person-w {
+  width: 18rpx;
+  height: 18rpx;
+  border: 3rpx solid #3b82f6;
+  border-radius: 50%;
+  position: relative;
+}
+
+.icon-person-w::after {
+  content: '';
+  position: absolute;
+  top: 18rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30rpx;
+  height: 14rpx;
+  border: 3rpx solid #3b82f6;
+  border-bottom: none;
+  border-radius: 14rpx 14rpx 0 0;
+}
+
+.cs-bubble {
+  max-width: calc(100% - 100rpx);
+  padding: 18rpx 24rpx;
+  border-radius: 20rpx;
+  font-size: 28rpx; line-height: 1.5; word-break: break-all;
+}
+
+.cs-bubble.user {
+  background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+  color: #fff;
+  border-bottom-right-radius: 6rpx;
+}
+
+.cs-bubble.admin {
+  background: #fff;
+  color: #1f2937;
+  border: 1rpx solid #e5e7eb;
+  border-bottom-left-radius: 6rpx;
+}
+
+.cs-bubble.typing { padding: 14rpx 30rpx; }
+
+.cs-input-row {
+  display: flex; align-items: center;
+  padding: 16rpx 20rpx;
+  background: #fff;
+  border-top: 1rpx solid #e5e7eb;
+  gap: 12rpx;
+}
+
+.cs-input {
+  flex: 1; height: 72rpx; padding: 0 20rpx;
+  background: #f3f4f6; border-radius: 36rpx;
+  font-size: 28rpx; color: #1f2937;
+}
+
+.cs-ph { color: #9ca3af; }
+
+.cs-send-btn {
+  padding: 16rpx 28rpx;
+  background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+  border-radius: 36rpx;
+  color: #fff; font-size: 26rpx; font-weight: 700;
+}
+
+.cs-send-btn.disabled { opacity: 0.5; }
+
+/* 深色模式 */
+.theme-dark .cs-panel, .cs-panel.theme-dark { background: #0f172a !important; }
+.theme-dark .cs-input-row, .cs-panel.theme-dark .cs-input-row { background: #1e293b !important; border-color: #334155 !important; }
+.theme-dark .cs-input, .cs-panel.theme-dark .cs-input { background: #0f172a !important; color: #f1f5f9 !important; }
+.theme-dark .cs-bubble.admin, .cs-panel.theme-dark .cs-bubble.admin { background: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+.theme-dark .cs-ph, .cs-panel.theme-dark .cs-ph { color: #64748b !important; }
+.theme-dark .admin-avatar, .cs-panel.theme-dark .admin-avatar { background: #3b0764 !important; }
+.theme-dark .user-avatar, .cs-panel.theme-dark .user-avatar { background: #1e40af !important; }
+
+.theme-dark .icon-edit,
+.theme-dark .icon-edit::after { border-color: #94a3b8 !important; }
+.theme-dark .icon-check-round,
+.theme-dark .icon-check-round::after { border-color: #94a3b8 !important; }
+.theme-dark .icon-lock-sm,
+.theme-dark .icon-lock-sm::before { border-color: #94a3b8 !important; }
+.theme-dark .icon-headphones,
+.theme-dark .icon-headphones::after { border-color: #94a3b8 !important; }
+.theme-dark .icon-moon { box-shadow: 8rpx -4rpx 0 0 #94a3b8 !important; }
+.theme-dark .icon-doc-sm,
+.theme-dark .icon-doc-sm::after { border-color: #94a3b8 !important; }
+.theme-dark .icon-info { border-color: #94a3b8 !important; color: #94a3b8 !important; }
+.theme-dark .close-x::before,
+.theme-dark .close-x::after { background: #94a3b8 !important; }
+.theme-dark .icon-camera,
+.theme-dark .icon-camera::before,
+.theme-dark .icon-camera::after { border-color: #64748b !important; }
 </style>

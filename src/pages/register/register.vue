@@ -19,7 +19,7 @@
           <view class="input">
             <text class="label">用户名</text>
             <view class="field">
-              <text class="icon">👤</text>
+              <view class="icon icon-person"></view>
               <input
                 v-model="form.username"
                 type="text"
@@ -33,7 +33,7 @@
           <view class="input">
             <text class="label">手机号</text>
             <view class="field">
-              <text class="icon">📱</text>
+              <view class="icon icon-phone"></view>
               <input
                 v-model="form.phone"
                 type="number"
@@ -47,7 +47,7 @@
           <view class="input">
             <text class="label">密码</text>
             <view class="field">
-              <text class="icon">🔒</text>
+              <view class="icon icon-lock"></view>
               <input
                 :type="showPwd ? 'text' : 'password'"
                 v-model="form.password"
@@ -62,7 +62,7 @@
           <view class="input">
             <text class="label">确认密码</text>
             <view class="field">
-              <text class="icon">✅</text>
+              <view class="icon icon-check"></view>
               <input
                 :type="showConfirm ? 'text' : 'password'"
                 v-model="form.confirm"
@@ -94,7 +94,7 @@
           </button>
 
           <view class="secondary" @tap="goLogin">
-            <text class="secondary-icon">🔑</text>
+            <view class="secondary-icon icon-key"></view>
             <text>已有账号？立即登录</text>
           </view>
 
@@ -342,7 +342,68 @@ export default {
   position: absolute;
   left: 16rpx;
   top: 30rpx;
-  font-size: 28rpx;
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.icon-person {
+  width: 16rpx;
+  height: 16rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 50%;
+  top: 24rpx;
+}
+
+.icon-person::after {
+  content: '';
+  position: absolute;
+  top: 16rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26rpx;
+  height: 12rpx;
+  border: 3rpx solid #9ca3af;
+  border-bottom: none;
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.icon-phone {
+  width: 18rpx;
+  height: 26rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 5rpx;
+}
+
+.icon-lock {
+  width: 22rpx;
+  height: 18rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 3rpx;
+  top: 24rpx;
+}
+
+.icon-lock::before {
+  content: '';
+  position: absolute;
+  top: -12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12rpx;
+  height: 12rpx;
+  border: 3rpx solid #9ca3af;
+  border-bottom: none;
+  border-radius: 8rpx 8rpx 0 0;
+}
+
+.icon-check {
+  width: 12rpx;
+  height: 20rpx;
+  border: 3rpx solid #9ca3af;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+  top: 26rpx;
+  left: 22rpx;
 }
 
 .action {
@@ -404,7 +465,36 @@ export default {
 }
 
 .secondary-icon {
-  font-size: 26rpx;
+  width: 26rpx;
+  height: 26rpx;
+}
+
+.icon-key {
+  width: 26rpx;
+  height: 26rpx;
+  position: relative;
+}
+
+.icon-key::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8rpx;
+  width: 18rpx;
+  height: 10rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 3rpx;
+}
+
+.icon-key::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 3rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border: 3rpx solid #6b7280;
+  border-radius: 50%;
 }
 
 .divider {

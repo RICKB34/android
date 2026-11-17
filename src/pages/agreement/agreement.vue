@@ -59,6 +59,17 @@
           </view>
         </view>
       </view>
+
+      <!-- 调试面板（仅内部使用） -->
+      <view class="debug-panel">
+        <view class="debug-row">
+          <text class="debug-label">人脸验证模拟结果：</text>
+          <view class="debug-toggle" :class="{ on: debugFaceVerify }" @tap="toggleFaceVerify">
+            <view class="debug-knob"></view>
+          </view>
+          <text class="debug-text">{{ debugFaceVerify ? '通过' : '不通过' }}</text>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -66,6 +77,30 @@
 <script>
 export default {
   name: 'AgreementPage',
+  data() {
+    return {
+      debugFaceVerify: true,
+    }
+  },
+  methods: {
+    toggleFaceVerify() {
+      this.debugFaceVerify = !this.debugFaceVerify
+      uni.setStorageSync('faceVerifyPass', this.debugFaceVerify)
+      uni.showToast({
+        title: '人脸验证：' + (this.debugFaceVerify ? '通过' : '不通过'),
+        icon: 'none',
+        duration: 1500,
+      })
+    },
+  },
+  mounted() {
+    try {
+      const saved = uni.getStorageSync('faceVerifyPass')
+      this.debugFaceVerify = saved !== false
+    } catch (e) {
+      this.debugFaceVerify = true
+    }
+  },
 }
 </script>
 
@@ -119,6 +154,62 @@ export default {
   color: #4b5563;
   font-size: 24rpx;
   line-height: 1.6;
+}
+
+/* 调试面板 */
+.debug-panel {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  background: #f9fafb;
+  border: 1rpx solid #e5e7eb;
+  border-radius: 14rpx;
+}
+
+.debug-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.debug-label {
+  font-size: 24rpx;
+  color: #6b7280;
+  flex: 1;
+}
+
+.debug-toggle {
+  width: 56rpx;
+  height: 32rpx;
+  border-radius: 16rpx;
+  background: #d1d5db;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.debug-toggle.on {
+  background: #22c55e;
+}
+
+.debug-knob {
+  width: 26rpx;
+  height: 26rpx;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 3rpx;
+  left: 3rpx;
+  transition: left 0.2s;
+}
+
+.debug-toggle.on .debug-knob {
+  left: 27rpx;
+}
+
+.debug-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #374151;
+  min-width: 60rpx;
 }
 </style>
 

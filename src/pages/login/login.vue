@@ -21,7 +21,7 @@
           <view class="input">
             <text class="label">用户名</text>
             <view class="field">
-              <text class="icon">👤</text>
+              <view class="icon icon-person"></view>
               <input
                 v-model="form.account"
                 type="text"
@@ -35,7 +35,7 @@
           <view class="input">
             <text class="label">登录密码</text>
             <view class="field">
-              <text class="icon">🔒</text>
+              <view class="icon icon-lock"></view>
               <input
                 :type="showPwd ? 'text' : 'password'"
                 v-model="form.password"
@@ -67,9 +67,9 @@
                   class="slider-button"
                   :style="{ left: sliderLeft + 'rpx' }"
                   :class="{ verified: isCaptchaVerified }"
-                  @touchstart.stop.prevent="onSliderStart"
+                  @touchstart.stop="onSliderStart"
                   @touchmove.stop.prevent="onSliderMove"
-                  @touchend.stop.prevent="onSliderEnd"
+                  @touchend.stop="onSliderEnd"
                 >
                   <text class="slider-icon">{{ isCaptchaVerified ? '✓' : '→' }}</text>
                 </view>
@@ -117,9 +117,10 @@ export default {
       // 滑块验证码
       sliderLeft: 0,
       sliderStartX: 0,
-      sliderContainerLeft: 0,
-      sliderContainerWidth: 0,
-      sliderRpxRatio: 1,
+      trackLeft: 0,
+      trackWidth: 0,
+      btnWidthPx: 0,
+      rpxRatio: 1,
       isDragging: false,
       isCaptchaVerified: false,
     }
@@ -145,125 +146,73 @@ export default {
     goRegister() {
       uni.navigateTo({ url: '/pages/register/register' })
     },
+    // 预计算轨道尺寸（响应式更新用）
+    cacheTrackDimensions() {
+      const query = uni.createSelectorQuery().in(this)
+      query.select('.slider-track').boundingClientRect((rect) => {
+        if (rect) {
+          this.trackLeft = rect.left
+          this.trackWidth = rect.width
+          const sysInfo = uni.getSystemInfoSync()
+          this.rpxRatio = sysInfo.windowWidth / 750
+          this.btnWidthPx = 70 * this.rpxRatio
+        }
+      }).exec()
+    },
     onSliderStart(e) {
       if (this.isCaptchaVerified) return
-      
-      // 阻止默认行为和冒泡
-      if (e.preventDefault) e.preventDefault()
-      if (e.stopPropagation) e.stopPropagation()
-      
-      this.isDragging = true
-      
-      // 获取系统信息和 rpx 转换比例
-      const systemInfo = uni.getSystemInfoSync()
-      this.sliderRpxRatio = systemInfo.windowWidth / 750
-      
-      // 获取触摸点位置
-      const touch = e.touches[0] || e.changedTouches[0]
-      const touchX = touch.clientX || touch.pageX
-      
-      // 同步获取容器位置信息（使用 nextTick 确保 DOM 已渲染）
-      this.$nextTick(() => {
-        const query = uni.createSelectorQuery().in(this)
-        query.select('.slider-track').boundingClientRect((rect) => {
-          if (rect) {
-            // 缓存容器位置和宽度
-            this.sliderContainerLeft = rect.left
-            
-            // 按钮宽度（rpx转px）
-            const buttonWidthPx = 70 * this.sliderRpxRatio
-            this.sliderContainerWidth = rect.width - buttonWidthPx
-            
-            // 计算触摸点相对于按钮中心的偏移（px）
-            const currentButtonLeftPx = this.sliderLeft * this.sliderRpxRatio
-            this.sliderStartX = touchX - this.sliderContainerLeft - currentButtonLeftPx
-          }
-        }).exec()
-      })
-      
-      // 如果已经有容器信息，立即计算（避免首次拖动延迟）
-      if (this.sliderContainerWidth && this.sliderContainerLeft) {
-        const currentButtonLeftPx = this.sliderLeft * this.sliderRpxRatio
-        this.sliderStartX = touchX - this.sliderContainerLeft - currentButtonLeftPx
+      // 确保有最新的轨道尺寸
+      if (!this.trackWidth) {
+        this.cacheTrackDimensions()
       }
+      this.isDragging = true
+      const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0])
+      if (!touch) return
+      const touchX = touch.clientX || touch.pageX
+      const currentBtnLeftPx = this.sliderLeft * this.rpxRatio
+      this.sliderStartX = touchX - this.trackLeft - currentBtnLeftPx
     },
     onSliderMove(e) {
       if (this.isCaptchaVerified || !this.isDragging) return
-      
-      // 阻止默认行为和冒泡
-      if (e.preventDefault) e.preventDefault()
-      if (e.stopPropagation) e.stopPropagation()
-      
-      // 如果容器信息还没准备好，尝试重新获取
-      if (!this.sliderContainerWidth) {
-        const query = uni.createSelectorQuery().in(this)
-        query.select('.slider-track').boundingClientRect((rect) => {
-          if (rect) {
-            const systemInfo = uni.getSystemInfoSync()
-            this.sliderRpxRatio = systemInfo.windowWidth / 750
-            this.sliderContainerLeft = rect.left
-            const buttonWidthPx = 70 * this.sliderRpxRatio
-            this.sliderContainerWidth = rect.width - buttonWidthPx
-          }
-        }).exec()
-        return
-      }
-      
-      // 获取触摸点位置
-      const touch = e.touches[0] || e.changedTouches[0]
+      // 如果尺寸仍未就绪则跳过本次移动
+      if (!this.trackWidth) return
+      const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0])
       if (!touch) return
-      
       const touchX = touch.clientX || touch.pageX
-      
-      // 计算新位置（px）
-      let newLeftPx = touchX - this.sliderContainerLeft - this.sliderStartX
-      
-      // 限制范围（px）
-      newLeftPx = Math.max(0, Math.min(newLeftPx, this.sliderContainerWidth))
-      
-      // 转换为 rpx 存储
-      this.sliderLeft = newLeftPx / this.sliderRpxRatio
-      
-      // 判断是否验证通过（拖动到85%以上）
-      const thresholdPx = this.sliderContainerWidth * 0.85
-      if (newLeftPx >= thresholdPx && !this.isCaptchaVerified) {
+      const maxSlidePx = this.trackWidth - this.btnWidthPx
+      let newLeftPx = touchX - this.trackLeft - this.sliderStartX
+      newLeftPx = Math.max(0, Math.min(newLeftPx, maxSlidePx))
+      this.sliderLeft = newLeftPx / this.rpxRatio
+      // 滑到 85% 以上即验证通过
+      if (newLeftPx >= maxSlidePx * 0.85 && !this.isCaptchaVerified) {
         this.isCaptchaVerified = true
-        this.sliderLeft = this.sliderContainerWidth / this.sliderRpxRatio
+        this.sliderLeft = maxSlidePx / this.rpxRatio
         uni.showToast({ title: '验证通过', icon: 'success', duration: 1000 })
       }
     },
-    onSliderEnd(e) {
+    onSliderEnd() {
       if (this.isCaptchaVerified) return
-      
-      // 阻止默认行为和冒泡
-      if (e && e.preventDefault) e.preventDefault()
-      if (e && e.stopPropagation) e.stopPropagation()
-      
       this.isDragging = false
-      
-      // 如果没有验证通过，重置滑块
-      if (this.sliderContainerWidth) {
-        const thresholdPx = this.sliderContainerWidth * 0.85
-        const currentLeftPx = this.sliderLeft * this.sliderRpxRatio
-        
-        if (currentLeftPx < thresholdPx) {
-          // 动画回弹
-          const resetSpeed = 15 / this.sliderRpxRatio // 转换为 rpx
-          const resetTimer = setInterval(() => {
-            if (this.sliderLeft > 0) {
-              this.sliderLeft = Math.max(0, this.sliderLeft - resetSpeed)
-            } else {
-              clearInterval(resetTimer)
-              this.sliderLeft = 0
-            }
-          }, 16) // 约60fps
-        }
+      if (!this.trackWidth) return
+      const maxSlidePx = this.trackWidth - this.btnWidthPx
+      const currentPx = this.sliderLeft * this.rpxRatio
+      if (currentPx < maxSlidePx * 0.85) {
+        const speed = 15 / this.rpxRatio
+        const timer = setInterval(() => {
+          if (this.sliderLeft > 0) {
+            this.sliderLeft = Math.max(0, this.sliderLeft - speed)
+          } else {
+            clearInterval(timer)
+            this.sliderLeft = 0
+          }
+        }, 16)
       }
     },
     resetCaptcha() {
       this.isCaptchaVerified = false
       this.sliderLeft = 0
       this.isDragging = false
+      this.cacheTrackDimensions()
     },
     async submit() {
       if (!this.canSubmit || this.isSubmitting) {
@@ -281,7 +230,14 @@ export default {
           password: this.form.password,
         });
 
-        uni.setStorageSync('token', data.token);
+        console.log('[login] 登录响应:', JSON.stringify(data));
+        const token = data?.token || data?.accessToken || data?.access_token || '';
+        console.log('[login] 提取的 token 前20字符:', token.substring(0, 20), '长度:', token.length);
+        if (!token) {
+          uni.showToast({ title: '登录失败：未获取到token', icon: 'none' });
+          return;
+        }
+        uni.setStorageSync('token', token);
         uni.showToast({ title: '登录成功', icon: 'success' });
 
         // 请求权限
@@ -356,7 +312,13 @@ export default {
         }
       }
     }
-  }
+  },
+  mounted() {
+    // 预缓存滑块轨道尺寸，确保触摸事件能立即计算位置
+    this.$nextTick(() => {
+      this.cacheTrackDimensions()
+    })
+  },
 }
 </script>
 
@@ -482,7 +444,50 @@ export default {
   position: absolute;
   left: 16rpx;
   top: 30rpx;
-  font-size: 28rpx;
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.icon-person {
+  width: 16rpx;
+  height: 16rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 50%;
+  top: 24rpx;
+}
+
+.icon-person::after {
+  content: '';
+  position: absolute;
+  top: 16rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26rpx;
+  height: 12rpx;
+  border: 3rpx solid #9ca3af;
+  border-bottom: none;
+  border-radius: 12rpx 12rpx 0 0;
+}
+
+.icon-lock {
+  width: 22rpx;
+  height: 18rpx;
+  border: 3rpx solid #9ca3af;
+  border-radius: 3rpx;
+  top: 24rpx;
+}
+
+.icon-lock::before {
+  content: '';
+  position: absolute;
+  top: -12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12rpx;
+  height: 12rpx;
+  border: 3rpx solid #9ca3af;
+  border-bottom: none;
+  border-radius: 8rpx 8rpx 0 0;
 }
 
 .action {

@@ -7,7 +7,7 @@
       :class="{ active: current === item.key }"
       @tap="go(item)"
     >
-      <text class="icon">{{ item.icon }}</text>
+      <view :class="'icon-line icon-' + item.key"></view>
       <text class="label">{{ item.label }}</text>
     </view>
   </view>
@@ -24,9 +24,10 @@ export default {
   data() {
     return {
       items: [
-        { key: 'home', label: '首页', path: '/pages/home/home', icon: '🏠' },
-        { key: 'loan', label: '贷款产品', path: '/pages/loan/loan', icon: '💰' },
-        { key: 'profile', label: '个人', path: '/pages/profile/profile', icon: '👤' },
+        { key: 'home', label: '首页', path: '/pages/home/home', icon: '' },
+        { key: 'loan', label: '贷款产品', path: '/pages/loan/loan', icon: '' },
+        { key: 'articles', label: '资讯', path: '/pages/articles/articles', icon: '' },
+        { key: 'profile', label: '个人', path: '/pages/profile/profile', icon: '' },
       ],
       isDark: false, // 深色模式
     }
@@ -80,8 +81,88 @@ export default {
   gap: 4rpx;
 }
 
-.icon {
-  font-size: 28rpx;
+.icon-line {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ---- home: house ---- */
+.icon-home {
+  width: 30rpx;
+  height: 22rpx;
+  border: 3rpx solid currentColor;
+  border-top: none;
+  border-radius: 0 0 3rpx 3rpx;
+  margin-top: 12rpx;
+}
+.icon-home::before {
+  content: '';
+  position: absolute;
+  top: -14rpx;
+  left: -8rpx;
+  width: 0;
+  height: 0;
+  border-left: 22rpx solid transparent;
+  border-right: 22rpx solid transparent;
+  border-bottom: 15rpx solid currentColor;
+}
+
+/* ---- loan: ¥ in circle ---- */
+.icon-loan {
+  width: 34rpx;
+  height: 34rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-loan::after {
+  content: '¥';
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- articles: document with lines ---- */
+.icon-articles {
+  width: 26rpx;
+  height: 32rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 3rpx;
+}
+.icon-articles::before {
+  content: '';
+  position: absolute;
+  top: 10rpx;
+  left: 5rpx;
+  right: 5rpx;
+  height: 0;
+  border-top: 3rpx solid currentColor;
+  box-shadow: 0 7rpx 0 currentColor, 0 14rpx 0 currentColor;
+}
+
+/* ---- profile: person ---- */
+.icon-profile {
+  width: 18rpx;
+  height: 18rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+  margin-top: 2rpx;
+}
+.icon-profile::after {
+  content: '';
+  position: absolute;
+  top: 22rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32rpx;
+  height: 16rpx;
+  border: 3rpx solid currentColor;
+  border-bottom: none;
+  border-radius: 16rpx 16rpx 0 0;
 }
 
 .active {
